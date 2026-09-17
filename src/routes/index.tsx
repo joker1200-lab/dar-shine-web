@@ -1,24 +1,159 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  ArrowRight, Building2, Bug, Check, ChevronRight,
+  Droplets, Facebook, Instagram, Menu, MessageCircle, Phone, Play,
+  ShieldCheck, Sparkle, X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Conversation, ConversationContent } from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import bot from "@/assets/mkwawaa-bot.png";
+import officeAsset from "@/assets/Office-Park-Cleaning-Services002.jpg.asset.json";
+import hallAsset from "@/assets/images_4.jpeg.asset.json";
+import poolAsset from "@/assets/images_5.jpeg.asset.json";
+import officeSmallAsset from "@/assets/images_3.jpeg.asset.json";
+import homeAsset from "@/assets/image-1-1.jpg.asset.json";
+import fumigationAsset from "@/assets/fumigation.jpg.asset.json";
+import warehouseAsset from "@/assets/fumigation-1.png.asset.json";
+import warehouseWideAsset from "@/assets/fumigation-2.jpg.asset.json";
+import outdoorAsset from "@/assets/fumigation-services-in-Runda-Nairobi-300x300.jpeg.asset.json";
+import controlAsset from "@/assets/fumigation-control-service-500x500.jpg.asset.json";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({ meta: [
+    { title: "Mkwawaa Cleaning & Fumigation Dar es Salaam" },
+    { name: "description", content: "Reliable office, home, pool and fumigation services across Dar es Salaam. Book a free assessment today." },
+    { property: "og:title", content: "Mkwawaa Cleaning & Fumigation" },
+    { property: "og:description", content: "Dar es Salaam's detail-driven cleaning and pest control team." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ]}), component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+const slides = [
+  { src: officeAsset.url, kicker: "Commercial cleaning", title: "Spaces that feel ready for business.", copy: "Reliable teams. Meticulous standards. A cleaner Dar es Salaam, one space at a time." },
+  { src: fumigationAsset.url, kicker: "Certified fumigation", title: "Pests out. Peace of mind in.", copy: "Targeted, careful treatments for homes, offices, warehouses and compounds." },
+  { src: poolAsset.url, kicker: "Pool care", title: "Clear water. Clean edges. Every visit.", copy: "Routine pool cleaning and maintenance that keeps your water sparkling." },
+] as const;
+
+const services = [
+  { icon: Building2, title: "Office Cleaning", copy: "Daily and scheduled cleaning for productive, healthy workplaces.", img: officeSmallAsset.url },
+  { icon: Droplets, title: "Home & Deep Cleaning", copy: "Thorough care for every room, surface, and hard-to-reach corner.", img: homeAsset.url },
+  { icon: Bug, title: "Fumigation", copy: "Professional control for cockroaches, termites, rodents, and more.", img: controlAsset.url },
+  { icon: Sparkle, title: "Pool Cleaning", copy: "Water testing, debris removal, scrubbing, and routine maintenance.", img: poolAsset.url },
+];
+
+const proof = ["4.9/5 client rating", "Trained & vetted teams", "Dar es Salaam-wide service", "Eco-conscious options"];
+const portfolio = [
+  { src: warehouseWideAsset.url, label: "Warehouse fumigation", area: "1,800 m²" },
+  { src: officeAsset.url, label: "Corporate facility care", area: "24 work zones" },
+  { src: outdoorAsset.url, label: "Outdoor pest control", area: "Residential compound" },
+  { src: hallAsset.url, label: "High-traffic floor care", area: "After-hours service" },
+];
+
+const articles = [
+  { tag: "Pest control", title: "5 early signs termites may be in your property", date: "7 min read", img: warehouseAsset.url },
+  { tag: "Workplace", title: "How often should a busy office be deep cleaned?", date: "5 min read", img: officeAsset.url },
+  { tag: "Home care", title: "A practical rainy-season cleaning checklist", date: "4 min read", img: homeAsset.url },
+  { tag: "Pool care", title: "Why clear pool water can still need treatment", date: "6 min read", img: poolAsset.url },
+];
+
+function ProofStrip() {
+  return <div className="overflow-hidden border-y border-navy/10 bg-lime py-3 text-navy"><div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap font-semibold"><span className="flex gap-10">{[...proof, ...proof].map((item, i) => <span key={i} className="flex items-center gap-2"><Check className="size-4" />{item}</span>)}</span><span className="flex gap-10">{[...proof, ...proof].map((item, i) => <span key={i} className="flex items-center gap-2"><Check className="size-4" />{item}</span>)}</span></div></div>;
+}
+
+function SectionHead({ eyebrow, title, copy }: { eyebrow: string; title: string; copy?: string }) {
+  return <div className="mb-10 max-w-2xl animate-reveal"><p className="mb-3 text-xs font-bold uppercase tracking-[.18em] text-primary">{eyebrow}</p><h2 className="text-3xl font-black leading-[1.05] text-navy sm:text-5xl">{title}</h2>{copy && <p className="mt-4 text-muted-foreground sm:text-lg">{copy}</p>}</div>;
+}
+
+function HomePage() {
+  const [slide, setSlide] = useState(0);
+  const [menu, setMenu] = useState(false);
+  const [booked, setBooked] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [messages, setMessages] = useState(["Karibu! I’m Safi. How can I help with your cleaning or fumigation today?"]);
+  const [spinning, setSpinning] = useState(false);
+  const [prize, setPrize] = useState("");
+  const [property, setProperty] = useState("home");
+  const [size, setSize] = useState(100);
+  const [pest, setPest] = useState("cockroaches");
+  const currentSlide = slides[slide] ?? slides[0];
+
+  useEffect(() => { const id = window.setInterval(() => setSlide((s) => (s + 1) % slides.length), 6000); return () => window.clearInterval(id); }, []);
+  const estimate = useMemo(() => {
+    const base = property === "warehouse" ? 180000 : property === "office" ? 120000 : 80000;
+    const multiplier = pest === "termites" ? 1.6 : pest === "rodents" ? 1.25 : 1;
+    return Math.round((base + size * 620) * multiplier / 5000) * 5000;
+  }, [property, size, pest]);
+
+  function submitBooking(e: FormEvent<HTMLFormElement>) { e.preventDefault(); setBooked(true); }
+  function spin() { if (spinning) return; setSpinning(true); setPrize(""); window.setTimeout(() => { setSpinning(false); setPrize(["10% OFF", "Free inspection", "15% OFF", "Free deodorising"][Math.floor(Math.random()*4)] ?? "10% OFF"); }, 2400); }
+  function sendChat(message: { text: string }) { const text = message.text.trim(); if (!text) return; setMessages((m) => [...m, text, "Thanks! Tell me your area in Dar es Salaam and the type of property. Our team will guide you to the right service."]); }
+
+  return <div className="min-h-screen bg-background text-foreground">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
+        <a href="#top" className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-md bg-navy text-lg font-black text-lime">M</span><span className="leading-none"><b className="block font-display text-lg text-navy">MKWAWAA</b><small className="text-[10px] font-bold uppercase tracking-[.12em] text-primary">Cleanings & Fumigation</small></span></a>
+        <nav className="hidden items-center gap-7 text-sm font-semibold lg:flex">{["Services","Portfolio","Calculator","Insights","FAQ"].map(x => <a className="transition hover:text-primary" href={`#${x.toLowerCase()}`} key={x}>{x}</a>)}</nav>
+        <div className="hidden items-center gap-3 sm:flex"><a href="tel:+255000000000" aria-label="Call Mkwawaa"><Button size="icon" variant="outline"><Phone /></Button></a><a href="#booking"><Button className="bg-lime text-navy shadow-none hover:bg-lime/80">Book a visit <ArrowRight /></Button></a></div>
+        <Button className="lg:hidden" size="icon" variant="ghost" onClick={() => setMenu(!menu)} aria-label="Toggle navigation">{menu ? <X /> : <Menu />}</Button>
+      </div>
+      {menu && <nav className="grid gap-1 border-t bg-background p-4 lg:hidden">{["Services","Portfolio","Calculator","Insights","FAQ"].map(x => <a onClick={() => setMenu(false)} className="rounded-md px-3 py-3 font-semibold hover:bg-muted" href={`#${x.toLowerCase()}`} key={x}>{x}</a>)}</nav>}
+    </header>
+
+    <main id="top">
+      <section className="relative min-h-[810px] overflow-hidden bg-navy pt-18 text-primary-foreground sm:min-h-[760px]">
+        {slides.map((item, i) => <img key={item.src} src={item.src} alt={item.title} className={`absolute inset-0 h-full w-full object-cover transition duration-1000 ${i === slide ? "scale-100 opacity-55" : "scale-105 opacity-0"}`} />)}
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--navy)_0%,color-mix(in_oklab,var(--navy)_82%,transparent)_48%,transparent_100%)]" />
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_.72fr] lg:px-8">
+          <div className="flex min-h-[460px] flex-col justify-center animate-reveal">
+            <p className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[.16em] text-lime"><span className="h-px w-8 bg-lime" />{currentSlide.kicker}</p>
+            <h1 className="max-w-3xl text-5xl font-black leading-[.95] sm:text-7xl lg:text-8xl">{currentSlide.title}</h1>
+            <p className="mt-6 max-w-xl text-lg text-primary-foreground/75 sm:text-xl">{currentSlide.copy}</p>
+            <div className="mt-8 flex items-center gap-4"><a href="#services"><Button size="lg" className="h-12 bg-lime text-navy shadow-none hover:bg-lime/80">Explore services <ArrowRight /></Button></a><Button onClick={() => setSlide((slide+1)%slides.length)} size="icon" variant="outline" className="size-12 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10" aria-label="Next image"><ChevronRight /></Button><span className="font-mono text-sm">0{slide+1} / 03</span></div>
+          </div>
+          <form id="booking" onSubmit={submitBooking} className="self-center rounded-lg bg-background p-5 text-foreground shadow-2xl sm:p-7">
+            {booked ? <div className="grid min-h-96 place-items-center text-center"><div><span className="mx-auto grid size-16 place-items-center rounded-full bg-lime text-navy"><Check className="size-8" /></span><h3 className="mt-5 text-2xl font-bold">Request received.</h3><p className="mt-2 text-muted-foreground">We’ll call you shortly to confirm your assessment.</p><Button className="mt-6" variant="outline" onClick={() => setBooked(false)}>Make another booking</Button></div></div> : <><p className="text-xs font-bold uppercase tracking-[.16em] text-primary">Free assessment</p><h2 className="mt-2 text-2xl font-black text-navy">Tell us what needs attention.</h2><div className="mt-6 grid gap-4"><input required aria-label="Full name" placeholder="Your full name" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><input required type="tel" aria-label="Phone number" placeholder="Phone number" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><select aria-label="Service" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring"><option>Choose a service</option><option>Office cleaning</option><option>Home & deep cleaning</option><option>Fumigation</option><option>Pool cleaning</option></select><input required aria-label="Location" placeholder="Area in Dar es Salaam" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><Button type="submit" className="h-12 bg-navy text-primary-foreground hover:bg-primary">Request a callback <ArrowRight /></Button></div><p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary" /> Your details stay private.</p></>}
+          </form>
+        </div>
+      </section>
+      <ProofStrip />
+
+      <section id="services" className="mx-auto max-w-7xl px-5 py-24 lg:px-8"><SectionHead eyebrow="What we do" title="One trusted team. Every kind of clean." copy="Flexible, professional care built around the way your space works." /><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">{services.map((s, i) => <article key={s.title} className="group overflow-hidden rounded-lg border bg-card transition duration-500 hover:-translate-y-2 hover:shadow-xl"><div className="relative aspect-[4/3] overflow-hidden"><img loading="lazy" src={s.img} alt={s.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /><span className="absolute left-4 top-4 grid size-11 place-items-center rounded-md bg-lime text-navy"><s.icon /></span></div><div className="p-5"><span className="font-mono text-xs text-muted-foreground">0{i+1}</span><h3 className="mt-3 text-xl font-bold text-navy">{s.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{s.copy}</p><a href="#booking" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary">Get a quote <ArrowRight className="size-4 transition group-hover:translate-x-1" /></a></div></article>)}</div></section>
+      <ProofStrip />
+
+      <section id="portfolio" className="bg-navy py-24 text-primary-foreground"><div className="mx-auto max-w-7xl px-5 lg:px-8"><SectionHead eyebrow="Selected work" title="The results speak. Our clients stay private." copy="A glimpse at recent transformations across commercial and residential spaces." /><div className="grid gap-4 md:grid-cols-2">{portfolio.map((p,i) => <article key={p.label} className={`group relative overflow-hidden rounded-lg ${i===0 ? "md:row-span-2" : ""}`}><img loading="lazy" src={p.src} alt={p.label} className={`w-full object-cover transition duration-700 group-hover:scale-105 ${i===0 ? "h-full min-h-[420px]" : "h-64"}`} /><div className="absolute inset-0 bg-[linear-gradient(0deg,var(--navy),transparent_65%)]"/><div className="absolute bottom-0 p-6"><p className="text-xs font-bold uppercase tracking-[.15em] text-lime">Private client • Dar es Salaam</p><h3 className="mt-2 text-2xl font-bold">{p.label}</h3><p className="mt-1 text-sm text-primary-foreground/70">{p.area}</p></div></article>)}</div></div></section>
+      <ProofStrip />
+
+      <section id="calculator" className="py-24"><div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8"><div><SectionHead eyebrow="Instant estimate" title="Plan your fumigation budget." copy="Adjust the details for a quick guide. Final pricing follows an on-site assessment." /><div className="rounded-lg bg-navy p-7 text-primary-foreground"><p className="text-sm text-primary-foreground/65">Estimated range</p><p className="mt-2 text-4xl font-black text-lime">TZS {estimate.toLocaleString()}</p><p className="mt-2 text-sm text-primary-foreground/65">Typical range ± 15% • inspection confirms price</p><a href="#booking"><Button className="mt-6 w-full bg-lime text-navy hover:bg-lime/80">Book free assessment</Button></a></div></div><div className="rounded-lg border bg-card p-6 sm:p-9"><div className="grid gap-7"><label className="grid gap-2 font-bold">Property type<select value={property} onChange={e=>setProperty(e.target.value)} className="h-12 rounded-md border bg-background px-4 font-normal"><option value="home">Home / apartment</option><option value="office">Office / shop</option><option value="warehouse">Warehouse / facility</option></select></label><label className="grid gap-3 font-bold"><span className="flex justify-between">Approximate size <b className="text-primary">{size} m²</b></span><input type="range" min="20" max="1000" step="10" value={size} onChange={e=>setSize(Number(e.target.value))} className="accent-[var(--primary)]" /></label><label className="grid gap-2 font-bold">Main pest<select value={pest} onChange={e=>setPest(e.target.value)} className="h-12 rounded-md border bg-background px-4 font-normal"><option value="cockroaches">Cockroaches / ants</option><option value="rodents">Rodents</option><option value="termites">Termites</option></select></label><div className="grid grid-cols-3 gap-3">{["Safe methods","Clear quote","Follow-up"].map(x=><div key={x} className="rounded-md bg-muted p-3 text-center text-xs font-bold"><Check className="mx-auto mb-2 size-4 text-primary" />{x}</div>)}</div></div></div></div></section>
+      <ProofStrip />
+
+      <section className="overflow-hidden bg-surface py-24"><div className="mx-auto grid max-w-7xl items-center gap-10 px-5 lg:grid-cols-2 lg:px-8"><div><SectionHead eyebrow="Try your luck" title="Spin for a cleaner deal." copy="One spin per booking. Win a discount or a complimentary service add-on." /><Button onClick={spin} disabled={spinning} size="lg" className="bg-navy text-primary-foreground hover:bg-primary">{spinning ? "Spinning…" : "Spin the wheel"} <Play /></Button>{prize && <p className="mt-5 text-xl font-bold text-primary">You won: {prize}!</p>}</div><div className="relative mx-auto grid size-72 place-items-center sm:size-96"><div className="absolute -top-3 z-10 h-0 w-0 border-x-[14px] border-t-[26px] border-x-transparent border-t-navy"/><div className={`grid size-full place-items-center rounded-full border-8 border-background shadow-2xl ${spinning ? "animate-[spin_2.4s_cubic-bezier(.1,.7,.1,1)]" : ""}`} style={{background:"conic-gradient(var(--lime) 0 25%, var(--primary) 25% 50%, var(--navy) 50% 75%, var(--sky) 75%)"}}><div className="grid size-28 place-items-center rounded-full border-4 border-background bg-background text-center font-black text-navy shadow-lg">MKWAWAA<br/><span className="text-xs text-primary">SPIN</span></div></div></div></div></section>
+      <ProofStrip />
+
+      <section id="insights" className="mx-auto max-w-7xl px-5 py-24 lg:px-8"><SectionHead eyebrow="Clean notes" title="Practical advice for healthier spaces." /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{articles.map(a=><article key={a.title} className="group"><div className="aspect-[4/3] overflow-hidden rounded-lg"><img loading="lazy" src={a.img} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div><p className="mt-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{a.tag} • {a.date}</p><h3 className="mt-2 text-xl font-bold leading-tight text-navy">{a.title}</h3><button className="mt-4 flex items-center gap-2 text-sm font-bold text-primary">Read article <ArrowRight className="size-4" /></button></article>)}</div></section>
+      <ProofStrip />
+
+      <section id="faq" className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[.7fr_1.3fr] lg:px-8"><SectionHead eyebrow="Common questions" title="Clear answers before we arrive." copy="Need something else? Safi, our chat assistant, is ready in the corner." /><Accordion type="single" collapsible className="w-full">{[
+        ["Which areas do you serve?","We serve homes and businesses throughout Dar es Salaam. Share your neighbourhood when booking and we’ll confirm availability."],
+        ["Is fumigation safe for children and pets?","We select treatments based on your space and explain all preparation, re-entry, and safety steps before work begins."],
+        ["Do you bring your own supplies?","Yes. Our team arrives with the professional equipment and products required for the booked service."],
+        ["Can you clean outside business hours?","Yes. Office and commercial work can be scheduled around your operating hours to minimise disruption."],
+        ["How long does fumigation take?","Timing depends on property size, pest type, and treatment method. We confirm the plan after assessment."],
+      ].map(([q,a],i)=><AccordionItem value={`item-${i}`} key={q}><AccordionTrigger className="text-left text-base font-bold">{q}</AccordionTrigger><AccordionContent className="text-base leading-7 text-muted-foreground">{a}</AccordionContent></AccordionItem>)}</Accordion></section>
+      <ProofStrip />
+
+      <section className="bg-primary py-20 text-primary-foreground"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:flex-row sm:items-center lg:px-8"><div><p className="text-sm font-bold uppercase tracking-[.18em] text-lime">Ready when you are</p><h2 className="mt-3 max-w-2xl text-4xl font-black sm:text-5xl">Let’s make your space feel immaculate.</h2></div><a href="#booking"><Button size="lg" className="h-12 bg-lime text-navy hover:bg-lime/80">Book a free assessment <ArrowRight /></Button></a></div></section>
+    </main>
+
+    <footer className="bg-navy px-5 py-10 text-primary-foreground/70"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><b className="font-display text-xl text-primary-foreground">MKWAWAA</b><p className="mt-1 text-sm">Cleaning & fumigation services • Dar es Salaam</p></div><div className="flex gap-2"><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Instagram"><Instagram /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Facebook"><Facebook /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="WhatsApp"><MessageCircle /></Button></div><p className="text-xs">© 2026 Mkwawaa. All rights reserved.</p></div></footer>
+
+    <div className="fixed bottom-5 right-4 z-50 sm:bottom-7 sm:right-7">
+      {chatOpen && <div className="mb-3 flex h-[520px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-lg border bg-background shadow-2xl animate-reveal"><div className="flex items-center justify-between bg-navy p-4 text-primary-foreground"><div className="flex items-center gap-3"><img src={bot} alt="Safi cleaning assistant" className="size-11 rounded-full bg-lime object-contain" /><div><b className="block">Safi</b><span className="flex items-center gap-1 text-xs text-primary-foreground/65"><span className="size-2 rounded-full bg-lime"/>Online now</span></div></div><Button size="icon-sm" variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={()=>setChatOpen(false)} aria-label="Close chat"><X /></Button></div><Conversation className="min-h-0"><ConversationContent className="gap-4">{messages.map((m,i)=><Message from={i%2===0 ? "assistant":"user"} key={`${i}-${m}`}><MessageContent className={i%2===1 ? "bg-primary text-primary-foreground" : ""}><MessageResponse>{m}</MessageResponse></MessageContent></Message>)}</ConversationContent></Conversation><div className="border-t p-3"><PromptInput onSubmit={sendChat}><PromptInputTextarea placeholder="Ask Safi a question…" /><PromptInputFooter className="justify-end"><PromptInputSubmit /></PromptInputFooter></PromptInput></div></div>}
+      <Button onClick={()=>setChatOpen(!chatOpen)} className="animate-pulse-ring ml-auto size-17 rounded-full bg-lime p-0 text-navy shadow-2xl transition hover:scale-105 hover:bg-lime/90" aria-label="Chat with Safi"><img src={bot} alt="" className="size-16 object-contain" /></Button>
     </div>
-  );
+  </div>;
 }
