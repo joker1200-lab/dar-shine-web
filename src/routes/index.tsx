@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ArrowRight, Building2, Bug, Check, ChevronLeft, ChevronRight, Clock3,
+  ArrowRight, Building2, Bug, Check, ChevronRight,
   Droplets, Facebook, Instagram, Menu, MessageCircle, Phone, Play,
-  Quote, ShieldCheck, Sparkle, Star, X,
+  ShieldCheck, Sparkle, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -37,7 +37,7 @@ const slides = [
   { src: officeAsset.url, kicker: "Commercial cleaning", title: "Spaces that feel ready for business.", copy: "Reliable teams. Meticulous standards. A cleaner Dar es Salaam, one space at a time." },
   { src: fumigationAsset.url, kicker: "Certified fumigation", title: "Pests out. Peace of mind in.", copy: "Targeted, careful treatments for homes, offices, warehouses and compounds." },
   { src: poolAsset.url, kicker: "Pool care", title: "Clear water. Clean edges. Every visit.", copy: "Routine pool cleaning and maintenance that keeps your water sparkling." },
-];
+] as const;
 
 const services = [
   { icon: Building2, title: "Office Cleaning", copy: "Daily and scheduled cleaning for productive, healthy workplaces.", img: officeSmallAsset.url },
@@ -80,6 +80,7 @@ function HomePage() {
   const [property, setProperty] = useState("home");
   const [size, setSize] = useState(100);
   const [pest, setPest] = useState("cockroaches");
+  const currentSlide = slides[slide] ?? slides[0];
 
   useEffect(() => { const id = window.setInterval(() => setSlide((s) => (s + 1) % slides.length), 6000); return () => window.clearInterval(id); }, []);
   const estimate = useMemo(() => {
@@ -89,7 +90,7 @@ function HomePage() {
   }, [property, size, pest]);
 
   function submitBooking(e: FormEvent<HTMLFormElement>) { e.preventDefault(); setBooked(true); }
-  function spin() { if (spinning) return; setSpinning(true); setPrize(""); window.setTimeout(() => { setSpinning(false); setPrize(["10% OFF", "Free inspection", "15% OFF", "Free deodorising"][Math.floor(Math.random()*4)]); }, 2400); }
+  function spin() { if (spinning) return; setSpinning(true); setPrize(""); window.setTimeout(() => { setSpinning(false); setPrize(["10% OFF", "Free inspection", "15% OFF", "Free deodorising"][Math.floor(Math.random()*4)] ?? "10% OFF"); }, 2400); }
   function sendChat(message: { text: string }) { const text = message.text.trim(); if (!text) return; setMessages((m) => [...m, text, "Thanks! Tell me your area in Dar es Salaam and the type of property. Our team will guide you to the right service."]); }
 
   return <div className="min-h-screen bg-background text-foreground">
@@ -109,9 +110,9 @@ function HomePage() {
         <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--navy)_0%,color-mix(in_oklab,var(--navy)_82%,transparent)_48%,transparent_100%)]" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_.72fr] lg:px-8">
           <div className="flex min-h-[460px] flex-col justify-center animate-reveal">
-            <p className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[.16em] text-lime"><span className="h-px w-8 bg-lime" />{slides[slide].kicker}</p>
-            <h1 className="max-w-3xl text-5xl font-black leading-[.95] sm:text-7xl lg:text-8xl">{slides[slide].title}</h1>
-            <p className="mt-6 max-w-xl text-lg text-primary-foreground/75 sm:text-xl">{slides[slide].copy}</p>
+            <p className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[.16em] text-lime"><span className="h-px w-8 bg-lime" />{currentSlide.kicker}</p>
+            <h1 className="max-w-3xl text-5xl font-black leading-[.95] sm:text-7xl lg:text-8xl">{currentSlide.title}</h1>
+            <p className="mt-6 max-w-xl text-lg text-primary-foreground/75 sm:text-xl">{currentSlide.copy}</p>
             <div className="mt-8 flex items-center gap-4"><a href="#services"><Button size="lg" className="h-12 bg-lime text-navy shadow-none hover:bg-lime/80">Explore services <ArrowRight /></Button></a><Button onClick={() => setSlide((slide+1)%slides.length)} size="icon" variant="outline" className="size-12 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10" aria-label="Next image"><ChevronRight /></Button><span className="font-mono text-sm">0{slide+1} / 03</span></div>
           </div>
           <form id="booking" onSubmit={submitBooking} className="self-center rounded-lg bg-background p-5 text-foreground shadow-2xl sm:p-7">
@@ -152,7 +153,7 @@ function HomePage() {
 
     <div className="fixed bottom-5 right-4 z-50 sm:bottom-7 sm:right-7">
       {chatOpen && <div className="mb-3 flex h-[520px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-lg border bg-background shadow-2xl animate-reveal"><div className="flex items-center justify-between bg-navy p-4 text-primary-foreground"><div className="flex items-center gap-3"><img src={bot} alt="Safi cleaning assistant" className="size-11 rounded-full bg-lime object-contain" /><div><b className="block">Safi</b><span className="flex items-center gap-1 text-xs text-primary-foreground/65"><span className="size-2 rounded-full bg-lime"/>Online now</span></div></div><Button size="icon-sm" variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={()=>setChatOpen(false)} aria-label="Close chat"><X /></Button></div><Conversation className="min-h-0"><ConversationContent className="gap-4">{messages.map((m,i)=><Message from={i%2===0 ? "assistant":"user"} key={`${i}-${m}`}><MessageContent className={i%2===1 ? "bg-primary text-primary-foreground" : ""}><MessageResponse>{m}</MessageResponse></MessageContent></Message>)}</ConversationContent></Conversation><div className="border-t p-3"><PromptInput onSubmit={sendChat}><PromptInputTextarea placeholder="Ask Safi a question…" /><PromptInputFooter className="justify-end"><PromptInputSubmit /></PromptInputFooter></PromptInput></div></div>}
-      <button onClick={()=>setChatOpen(!chatOpen)} className="animate-pulse-ring ml-auto grid size-17 place-items-center rounded-full bg-lime shadow-2xl transition hover:scale-105" aria-label="Chat with Safi"><img src={bot} alt="" className="size-16 object-contain" /></button>
+      <Button onClick={()=>setChatOpen(!chatOpen)} className="animate-pulse-ring ml-auto size-17 rounded-full bg-lime p-0 text-navy shadow-2xl transition hover:scale-105 hover:bg-lime/90" aria-label="Chat with Safi"><img src={bot} alt="" className="size-16 object-contain" /></Button>
     </div>
   </div>;
 }
