@@ -14,16 +14,98 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      crm_leads: {
+        Row: {
+          admin_notes: string | null
+          area: string
+          created_at: string
+          follow_up_at: string | null
+          full_name: string
+          id: string
+          message: string | null
+          phone: string
+          priority: Database["public"]["Enums"]["lead_priority"]
+          service: string
+          source: string
+          status: Database["public"]["Enums"]["lead_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          area: string
+          created_at?: string
+          follow_up_at?: string | null
+          full_name: string
+          id?: string
+          message?: string | null
+          phone: string
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          service: string
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          area?: string
+          created_at?: string
+          follow_up_at?: string | null
+          full_name?: string
+          id?: string
+          message?: string | null
+          phone?: string
+          priority?: Database["public"]["Enums"]["lead_priority"]
+          service?: string
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
+      lead_priority: "low" | "normal" | "high" | "urgent"
+      lead_status:
+        | "new"
+        | "contacted"
+        | "quoted"
+        | "booked"
+        | "completed"
+        | "lost"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +232,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+      lead_priority: ["low", "normal", "high", "urgent"],
+      lead_status: [
+        "new",
+        "contacted",
+        "quoted",
+        "booked",
+        "completed",
+        "lost",
+      ],
+    },
   },
 } as const
