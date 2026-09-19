@@ -1,15 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ArrowRight, Building2, Bug, Check, ChevronRight,
   Droplets, Facebook, Instagram, Menu, MessageCircle, Phone, Play,
-  ShieldCheck, Sparkle, Star, Quote, X,
+  ShieldCheck, Sparkle, Star, Quote, UserRound, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Conversation, ConversationContent } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import { supabase } from "@/integrations/supabase/client";
 import bot from "@/assets/mkwawaa-bot.png";
 import officeAsset from "@/assets/Office-Park-Cleaning-Services002.jpg.asset.json";
 import hallAsset from "@/assets/images_4.jpeg.asset.json";
@@ -82,6 +83,8 @@ function HomePage() {
   const [slide, setSlide] = useState(0);
   const [menu, setMenu] = useState(false);
   const [booked, setBooked] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const [bookingLoading, setBookingLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState(["Karibu! I’m Safi. How can I help with your cleaning or fumigation today?"]);
   const [spinning, setSpinning] = useState(false);
@@ -98,7 +101,26 @@ function HomePage() {
     return Math.round((base + size * 620) * multiplier / 5000) * 5000;
   }, [property, size, pest]);
 
-  function submitBooking(e: FormEvent<HTMLFormElement>) { e.preventDefault(); setBooked(true); }
+  async function submitBooking(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBookingLoading(true);
+    setBookingError("");
+    const form = new FormData(e.currentTarget);
+    const { error } = await supabase.from("crm_leads").insert({
+      full_name: String(form.get("full_name") ?? "").trim(),
+      phone: String(form.get("phone") ?? "").trim(),
+      area: String(form.get("area") ?? "").trim(),
+      service: String(form.get("service") ?? "").trim(),
+      source: "website",
+      status: "new",
+    });
+    setBookingLoading(false);
+    if (error) {
+      setBookingError("We could not send your request. Please try again or call us directly.");
+      return;
+    }
+    setBooked(true);
+  }
   function spin() { if (spinning) return; setSpinning(true); setPrize(""); window.setTimeout(() => { setSpinning(false); setPrize(["10% OFF", "Free inspection", "15% OFF", "Free deodorising"][Math.floor(Math.random()*4)] ?? "10% OFF"); }, 2400); }
   function sendChat(message: { text: string }) { const text = message.text.trim(); if (!text) return; setMessages((m) => [...m, text, "Thanks! Tell me your area in Dar es Salaam and the type of property. Our team will guide you to the right service."]); }
 
@@ -107,10 +129,10 @@ function HomePage() {
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
         <a href="#top" className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-md bg-navy text-lg font-black text-lime">M</span><span className="leading-none"><b className="block font-display text-lg text-navy">MKWAWAA</b><small className="text-[10px] font-bold uppercase tracking-[.12em] text-primary">Cleanings & Fumigation</small></span></a>
         <nav className="hidden items-center gap-7 text-sm font-semibold lg:flex">{["Services","Portfolio","Calculator","Insights","FAQ"].map(x => <a className="transition hover:text-primary" href={`#${x.toLowerCase()}`} key={x}>{x}</a>)}</nav>
-        <div className="hidden items-center gap-3 sm:flex"><a href="tel:+255000000000" aria-label="Call Mkwawaa"><Button size="icon" variant="outline"><Phone /></Button></a><a href="#booking"><Button className="bg-lime text-navy shadow-none hover:bg-lime/80">Book a visit <ArrowRight /></Button></a></div>
+        <div className="hidden items-center gap-3 sm:flex"><Link to="/auth"><Button size="icon" variant="ghost" aria-label="Admin login" title="Admin login"><UserRound /></Button></Link><a href="tel:+255000000000" aria-label="Call Mkwawaa"><Button size="icon" variant="outline"><Phone /></Button></a><a href="#booking"><Button className="bg-lime text-navy shadow-none hover:bg-lime/80">Book a visit <ArrowRight /></Button></a></div>
         <Button className="lg:hidden" size="icon" variant="ghost" onClick={() => setMenu(!menu)} aria-label="Toggle navigation">{menu ? <X /> : <Menu />}</Button>
       </div>
-      {menu && <nav className="grid gap-1 border-t bg-background p-4 lg:hidden">{["Services","Portfolio","Calculator","Insights","FAQ"].map(x => <a onClick={() => setMenu(false)} className="rounded-md px-3 py-3 font-semibold hover:bg-muted" href={`#${x.toLowerCase()}`} key={x}>{x}</a>)}</nav>}
+      {menu && <nav className="grid gap-1 border-t bg-background p-4 lg:hidden">{["Services","Portfolio","Calculator","Insights","FAQ"].map(x => <a onClick={() => setMenu(false)} className="rounded-md px-3 py-3 font-semibold hover:bg-muted" href={`#${x.toLowerCase()}`} key={x}>{x}</a>)}<Link onClick={() => setMenu(false)} to="/auth" className="flex items-center gap-2 rounded-md px-3 py-3 font-semibold hover:bg-muted"><UserRound className="size-4" /> Admin login</Link></nav>}
     </header>
 
     <main id="top">
@@ -125,7 +147,7 @@ function HomePage() {
             <div className="mt-8 flex items-center gap-4"><a href="#services"><Button size="lg" className="h-12 bg-lime text-navy shadow-none hover:bg-lime/80">Explore services <ArrowRight /></Button></a><Button onClick={() => setSlide((slide+1)%slides.length)} size="icon" variant="outline" className="size-12 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10" aria-label="Next image"><ChevronRight /></Button><span className="font-mono text-sm">0{slide+1} / 03</span></div>
           </div>
           <form id="booking" onSubmit={submitBooking} className="self-center rounded-lg bg-background p-5 text-foreground shadow-2xl sm:p-7">
-            {booked ? <div className="grid min-h-96 place-items-center text-center"><div><span className="mx-auto grid size-16 place-items-center rounded-full bg-lime text-navy"><Check className="size-8" /></span><h3 className="mt-5 text-2xl font-bold">Request received.</h3><p className="mt-2 text-muted-foreground">We’ll call you shortly to confirm your assessment.</p><Button className="mt-6" variant="outline" onClick={() => setBooked(false)}>Make another booking</Button></div></div> : <><p className="text-xs font-bold uppercase tracking-[.16em] text-primary">Free assessment</p><h2 className="mt-2 text-2xl font-black text-navy">Tell us what needs attention.</h2><div className="mt-6 grid gap-4"><input required aria-label="Full name" placeholder="Your full name" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><input required type="tel" aria-label="Phone number" placeholder="Phone number" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><select aria-label="Service" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring"><option>Choose a service</option><option>Office cleaning</option><option>Home & deep cleaning</option><option>Fumigation</option><option>Pool cleaning</option></select><input required aria-label="Location" placeholder="Area in Dar es Salaam" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><Button type="submit" className="h-12 bg-navy text-primary-foreground hover:bg-primary">Request a callback <ArrowRight /></Button></div><p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary" /> Your details stay private.</p></>}
+            {booked ? <div className="grid min-h-96 place-items-center text-center"><div><span className="mx-auto grid size-16 place-items-center rounded-full bg-lime text-navy"><Check className="size-8" /></span><h3 className="mt-5 text-2xl font-bold">Request received.</h3><p className="mt-2 text-muted-foreground">We’ll call you shortly to confirm your assessment.</p><Button type="button" className="mt-6" variant="outline" onClick={() => setBooked(false)}>Make another booking</Button></div></div> : <><p className="text-xs font-bold uppercase tracking-[.16em] text-primary">Free assessment</p><h2 className="mt-2 text-2xl font-black text-navy">Tell us what needs attention.</h2><div className="mt-6 grid gap-4"><input required name="full_name" aria-label="Full name" placeholder="Your full name" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><input required name="phone" type="tel" aria-label="Phone number" placeholder="Phone number" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" /><select required name="service" aria-label="Service" defaultValue="" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring"><option value="" disabled>Choose a service</option><option>Office cleaning</option><option>Home & deep cleaning</option><option>Fumigation</option><option>Pool cleaning</option></select><input required name="area" aria-label="Location" placeholder="Area in Dar es Salaam" className="h-12 rounded-md border bg-background px-4 outline-none focus:ring-2 focus:ring-ring" />{bookingError && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{bookingError}</p>}<Button disabled={bookingLoading} type="submit" className="h-12 bg-navy text-primary-foreground hover:bg-primary">{bookingLoading ? "Sending request…" : "Request a callback"} <ArrowRight /></Button></div><p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary" /> Your details stay private.</p></>}
           </form>
         </div>
       </section>
@@ -161,7 +183,7 @@ function HomePage() {
       <section className="bg-primary py-20 text-primary-foreground"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:flex-row sm:items-center lg:px-8"><div><p className="text-sm font-bold uppercase tracking-[.18em] text-lime">Ready when you are</p><h2 className="mt-3 max-w-2xl text-4xl font-black sm:text-5xl">Let’s make your space feel immaculate.</h2></div><a href="#booking"><Button size="lg" className="h-12 bg-lime text-navy hover:bg-lime/80">Book a free assessment <ArrowRight /></Button></a></div></section>
     </main>
 
-    <footer className="bg-navy px-5 py-10 text-primary-foreground/70"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><b className="font-display text-xl text-primary-foreground">MKWAWAA</b><p className="mt-1 text-sm">Cleaning & fumigation services • Dar es Salaam</p></div><div className="flex gap-2"><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Instagram"><Instagram /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Facebook"><Facebook /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="WhatsApp"><MessageCircle /></Button></div><p className="text-xs">© 2026 Mkwawaa. All rights reserved.</p></div></footer>
+    <footer className="bg-navy px-5 py-10 text-primary-foreground/70"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 sm:flex-row sm:items-center"><div><b className="font-display text-xl text-primary-foreground">MKWAWAA</b><p className="mt-1 text-sm">Cleaning & fumigation services • Dar es Salaam</p></div><div className="flex gap-2"><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Instagram"><Instagram /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="Facebook"><Facebook /></Button><Button size="icon" variant="outline" className="border-primary-foreground/20 bg-transparent" aria-label="WhatsApp"><MessageCircle /></Button></div><div className="flex items-center gap-4"><Link to="/auth" className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:text-lime"><UserRound className="size-3.5" />Admin login</Link><p className="text-xs">© 2026 Mkwawaa. All rights reserved.</p></div></div></footer>
 
     <div className="fixed bottom-5 right-4 z-50 sm:bottom-7 sm:right-7">
       {chatOpen && <div className="mb-3 flex h-[520px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-lg border bg-background shadow-2xl animate-reveal"><div className="flex items-center justify-between bg-navy p-4 text-primary-foreground"><div className="flex items-center gap-3"><img src={bot} alt="Safi cleaning assistant" className="size-11 rounded-full bg-lime object-contain" /><div><b className="block">Safi</b><span className="flex items-center gap-1 text-xs text-primary-foreground/65"><span className="size-2 rounded-full bg-lime"/>Online now</span></div></div><Button size="icon-sm" variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={()=>setChatOpen(false)} aria-label="Close chat"><X /></Button></div><Conversation className="min-h-0"><ConversationContent className="gap-4">{messages.map((m,i)=><Message from={i%2===0 ? "assistant":"user"} key={`${i}-${m}`}><MessageContent className={i%2===1 ? "bg-primary text-primary-foreground" : ""}><MessageResponse>{m}</MessageResponse></MessageContent></Message>)}</ConversationContent></Conversation><div className="border-t p-3"><PromptInput onSubmit={sendChat}><PromptInputTextarea placeholder="Ask Safi a question…" /><PromptInputFooter className="justify-end"><PromptInputSubmit /></PromptInputFooter></PromptInput></div></div>}
