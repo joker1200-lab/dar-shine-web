@@ -4,6 +4,7 @@ import { CalendarClock, CheckCircle2, LayoutDashboard, LogOut, Phone, RefreshCw,
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, Enums } from "@/integrations/supabase/types";
+import vanVintoLogo from "@/assets/van-vinto-logo.jpg.asset.json";
 
 type Lead = Tables<"crm_leads">;
 type LeadStatus = Enums<"lead_status">;
@@ -11,9 +12,9 @@ const statuses: LeadStatus[] = ["new", "contacted", "quoted", "booked", "complet
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
-    { title: "CRM Dashboard | Mkwawaa" },
-    { name: "description", content: "Private Mkwawaa customer enquiries and booking management dashboard." },
-    { property: "og:title", content: "Mkwawaa CRM Dashboard" },
+    { title: "CRM Dashboard | Van Vinto" },
+    { name: "description", content: "Private Van Vinto customer enquiries and booking management dashboard." },
+    { property: "og:title", content: "Van Vinto CRM Dashboard" },
     { property: "og:description", content: "Private customer relationship management workspace." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

@@ -77,10 +77,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mkwawaa Cleaning & Fumigation" },
+      { title: "Van Vinto Enterprises LTD" },
       { name: "description", content: "Professional cleaning and fumigation services across Dar es Salaam." },
-      { name: "author", content: "Mkwawaa Cleaning & Fumigation Services" },
-      { property: "og:title", content: "Mkwawaa Cleaning & Fumigation" },
+      { name: "author", content: "Van Vinto Enterprises LTD Services" },
+      { property: "og:title", content: "Van Vinto Enterprises LTD" },
       { property: "og:description", content: "Professional cleaning and fumigation services across Dar es Salaam." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
