@@ -4,6 +4,7 @@ import { CalendarClock, CheckCircle2, LayoutDashboard, LogOut, Phone, RefreshCw,
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, Enums } from "@/integrations/supabase/types";
+import vanVintoLogo from "@/assets/van-vinto-logo.jpg.asset.json";
 
 type Lead = Tables<"crm_leads">;
 type LeadStatus = Enums<"lead_status">;
@@ -11,9 +12,9 @@ const statuses: LeadStatus[] = ["new", "contacted", "quoted", "booked", "complet
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
-    { title: "CRM Dashboard | Mkwawaa" },
-    { name: "description", content: "Private Mkwawaa customer enquiries and booking management dashboard." },
-    { property: "og:title", content: "Mkwawaa CRM Dashboard" },
+    { title: "CRM Dashboard | Van Vinto" },
+    { name: "description", content: "Private Van Vinto customer enquiries and booking management dashboard." },
+    { property: "og:title", content: "Van Vinto CRM Dashboard" },
     { property: "og:description", content: "Private customer relationship management workspace." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -65,7 +66,7 @@ function AdminDashboard() {
   const completedCount = leads.filter((lead) => lead.status === "completed").length;
 
   return <div className="min-h-screen bg-surface text-foreground">
-    <header className="border-b bg-background"><div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8"><a href="/" className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-md bg-navy font-black text-lime">M</span><span><b className="block text-navy">MKWAWAA CRM</b><small className="text-xs text-muted-foreground">Customer workspace</small></span></a><div className="flex items-center gap-2"><span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button size="icon" variant="outline" onClick={signOut} aria-label="Sign out"><LogOut /></Button></div></div></header>
+    <header className="border-b bg-background"><div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8"><a href="/" className="flex items-center gap-3"><img src={vanVintoLogo.url} alt="Van Vinto Enterprises LTD" className="h-12 w-16 object-contain" /><span><b className="block text-navy">VAN VINTO CRM</b><small className="text-xs text-muted-foreground">Customer workspace</small></span></a><div className="flex items-center gap-2"><span className="hidden text-sm text-muted-foreground sm:block">{user.email}</span><Button size="icon" variant="outline" onClick={signOut} aria-label="Sign out"><LogOut /></Button></div></div></header>
     <main className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase text-primary">Customer relationships</p><h1 className="mt-2 text-4xl font-bold text-navy">Enquiry dashboard</h1><p className="mt-2 text-muted-foreground">Track every website booking from first contact to completed service.</p></div><Button variant="outline" onClick={loadLeads}><RefreshCw className={loading ? "animate-spin" : ""} /> Refresh</Button></div>
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[

@@ -4,13 +4,14 @@ import { ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import vanVintoLogo from "@/assets/van-vinto-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
-    { title: "Admin Login | Mkwawaa CRM" },
-    { name: "description", content: "Secure administrator access to the Mkwawaa customer relationship dashboard." },
-    { property: "og:title", content: "Admin Login | Mkwawaa CRM" },
-    { property: "og:description", content: "Secure administrator access to the Mkwawaa CRM." },
+    { title: "Admin Login | Van Vinto CRM" },
+    { name: "description", content: "Secure administrator access to the Van Vinto customer relationship dashboard." },
+    { property: "og:title", content: "Admin Login | Van Vinto CRM" },
+    { property: "og:description", content: "Secure administrator access to the Van Vinto CRM." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ]}),
@@ -58,9 +59,9 @@ function AdminLogin() {
 
   return <main className="grid min-h-screen bg-surface lg:grid-cols-[.9fr_1.1fr]">
     <section className="hidden bg-navy p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
-      <a href="/" className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-md bg-lime text-xl font-black text-navy">M</span><span><b className="block text-xl">MKWAWAA</b><small className="font-semibold uppercase text-lime">Cleaning & fumigation</small></span></a>
+      <a href="/" className="inline-flex rounded-md bg-background p-2"><img src={vanVintoLogo.url} alt="Van Vinto Enterprises LTD" className="h-20 w-auto object-contain" /></a>
       <div className="max-w-xl"><p className="text-sm font-bold uppercase text-lime">Private workspace</p><h1 className="mt-4 text-6xl font-bold leading-tight">Every customer enquiry, clearly organised.</h1><p className="mt-6 text-lg text-primary-foreground/65">Securely follow leads from first contact through booking and completion.</p></div>
-      <p className="text-sm text-primary-foreground/50">Mkwawaa • Dar es Salaam</p>
+      <p className="text-sm text-primary-foreground/50">Van Vinto Enterprises LTD • Tanzania</p>
     </section>
     <section className="flex items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
@@ -76,7 +77,7 @@ function AdminLogin() {
         </form>
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />OR<span className="h-px flex-1 bg-border" /></div>
         <Button disabled={loading} type="button" variant="outline" onClick={signInWithGoogle} className="h-12 w-full">Continue with Google</Button>
-        <p className="mt-8 text-center text-xs leading-5 text-muted-foreground">Access is limited to approved Mkwawaa administrators.</p>
+        <p className="mt-8 text-center text-xs leading-5 text-muted-foreground">Access is limited to approved Van Vinto administrators.</p>
       </div>
     </section>
   </main>;
