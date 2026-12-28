@@ -8,3 +8,6 @@
 - [x] Rebrand the website and CRM as Van Vinto Enterprises LTD using the supplied logo
 - [x] Match the website palette to the blue-and-orange logo
 - [x] Make fumigation the primary service throughout the website
+
+- [x] Remove the spin tombola and its animations
+- [x] Add varied trust sections and include every supplied service photo in a gallery
